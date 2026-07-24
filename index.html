@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Cards</title>
+    <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="toolbar">
+        <h1 class="title">Car Collection</h1>
+        <div class="toolbar-controls">
+            <button class="icon-btn neu-btn" id="soundToggle" title="Toggle sound">
+                <span class="icon-sound-on">&#9835;</span>
+                <span class="icon-sound-off">&#9834;</span>
+            </button>
+            <button class="icon-btn neu-btn cart-toggle-btn" id="cartToggle" onclick="toggleCartSidebar()" title="Shopping Cart">
+                &#128722;
+                <span class="cart-badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCartSidebar()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-sidebar-header">
+            <h3>&#128722; Your Cart</h3>
+            <button class="icon-btn neu-btn cart-close-btn" onclick="toggleCartSidebar()">&#10005;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <p class="cart-empty-msg">Your cart is empty.</p>
+        </div>
+        <div class="cart-footer" id="cartFooter" style="display:none;">
+            <div class="cart-total">Total: <span id="cartTotal">$0</span></div>
+            <button class="cart-checkout-btn neu-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <div class="filter-group">
+            <select id="filterDrivetrain">
+                <option value="all">All Drivetrains</option>
+                <option value="RWD">RWD</option>
+                <option value="AWD">AWD</option>
+                <option value="FWD">FWD</option>
+            </select>
+            <select id="filterSort">
+                <option value="default">Default Order</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="hp-desc">Horsepower: High to Low</option>
+                <option value="accel-asc">0-60: Fastest</option>
+            </select>
+            <button class="filter-btn neu-btn" id="showFavoritesBtn">
+                &#9829; Favorites <span id="favCount">0</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="vinInput" placeholder="Enter VIN to look up real car specs..." maxlength="17">
+            <button id="searchBtn" class="neu-btn" onclick="lookupVIN()">Search VIN</button>
+        </div>
+        <p class="search-hint">Powered by NHTSA + Wikipedia + REST Countries APIs — All free, no keys</p>
+        <div id="searchError" class="search-error"></div>
+    </div>
+
+    <div id="apiCards" class="card-container"></div>
+
+    <h2 class="section-title">Featured Collection</h2>
+    <div class="card-container" id="featuredCards">
+
+        <div class="card" data-name="Mercedes-AMG GT R" data-price="157000" data-hp="630" data-accel="3.6" data-drivetrain="RWD" data-wiki="Mercedes-AMG_GT" data-make="Mercedes-Benz" data-model="AMG%20GT" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&h=400&fit=crop" alt="Mercedes-AMG GT R">
+                    <div class="front-overlay">
+                        <span class="badge">AMG</span>
+                        <h3>Mercedes-AMG GT R</h3>
+                        <p class="price">$157,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Mercedes-AMG GT R</h3>
+                        <span class="badge-small">AMG</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="630">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.6" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="198">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="4.0" data-suffix="L">0</span><span class="stat-label">V8 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>7-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$157,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="62"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Porsche 911 GT3 RS" data-price="241000" data-hp="518" data-accel="3.0" data-drivetrain="RWD" data-wiki="Porsche_911_GT3" data-make="Porsche" data-model="911" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600&h=400&fit=crop" alt="Porsche 911 GT3 RS">
+                    <div class="front-overlay">
+                        <span class="badge">RS</span>
+                        <h3>Porsche 911 GT3 RS</h3>
+                        <p class="price">$241,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Porsche 911 GT3 RS</h3>
+                        <span class="badge-small">RS</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="518">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.0" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="184">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="4.0" data-suffix="L">0</span><span class="stat-label">FLAT-6 NA</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>7-Speed PDK</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$241,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="52"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="BMW M4 Competition" data-price="84100" data-hp="503" data-accel="3.8" data-drivetrain="AWD" data-wiki="BMW_M4" data-make="BMW" data-model="M4" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&h=400&fit=crop" alt="BMW M4 Competition">
+                    <div class="front-overlay">
+                        <span class="badge">M</span>
+                        <h3>BMW M4 Competition</h3>
+                        <p class="price">$84,100</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>BMW M4 Competition</h3>
+                        <span class="badge-small">M</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="503">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.8" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="180">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.0" data-suffix="L">0</span><span class="stat-label">I6 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed Auto</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$84,100</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="50"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Huracan Sterrato" data-price="273000" data-hp="602" data-accel="3.4" data-drivetrain="AWD" data-wiki="Lamborghini_Hurac%C3%A1n" data-make="Lamborghini" data-model="Hurac%C3%A1n" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&h=400&fit=crop" alt="Lamborghini Huracan Sterrato">
+                    <div class="front-overlay">
+                        <span class="badge">Lambo</span>
+                        <h3>Huracan Sterrato</h3>
+                        <p class="price">$273,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Huracan Sterrato</h3>
+                        <span class="badge-small">Lambo</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="602">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.4" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="160">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="5.2" data-suffix="L">0</span><span class="stat-label">V10 NA</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>7-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$273,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="60"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Lamborghini Revuelto" data-price="608000" data-hp="1001" data-accel="2.5" data-drivetrain="AWD" data-wiki="Lamborghini_Revuelto" data-make="Lamborghini" data-model="Revuelto" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1580274455191-1c62238fa333?w=600&h=400&fit=crop" alt="Lamborghini Revuelto">
+                    <div class="front-overlay">
+                        <span class="badge">V12</span>
+                        <h3>Lamborghini Revuelto</h3>
+                        <p class="price">$608,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Lamborghini Revuelto</h3>
+                        <span class="badge-small">V12</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="1001">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.5" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="217">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="6.5" data-suffix="L">0</span><span class="stat-label">V12 HYBRID</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$608,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="100"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="SF90 XX Stradale" data-price="1100000" data-hp="1016" data-accel="2.3" data-drivetrain="AWD" data-wiki="Ferrari_SF90_XX_Stradale" data-make="Ferrari" data-model="SF90%20XX" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=600&h=400&fit=crop" alt="Ferrari SF90 XX Stradale">
+                    <div class="front-overlay">
+                        <span class="badge">Ferrari</span>
+                        <h3>SF90 XX Stradale</h3>
+                        <p class="price">$1,100,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>SF90 XX Stradale</h3>
+                        <span class="badge-small">Ferrari</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="1016">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.3" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="197">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="4.0" data-suffix="L">0</span><span class="stat-label">V8 HYBRID</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$1,100,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="100"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Koenigsegg Gemera" data-price="1700000" data-hp="1500" data-accel="1.9" data-drivetrain="AWD" data-wiki="Koenigsegg_Gemera" data-make="Koenigsegg" data-model="Gemera" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1621135802920-133df287f89c?w=600&h=400&fit=crop" alt="Koenigsegg Gemera">
+                    <div class="front-overlay">
+                        <span class="badge">Koenigsegg</span>
+                        <h3>Gemera</h3>
+                        <p class="price">$1,700,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Gemera</h3>
+                        <span class="badge-small">Koenigsegg</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="1500">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="1.9" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="248">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.0" data-suffix="L">0</span><span class="stat-label">V8 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>9-Speed Multi-Clutch</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$1,700,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="100"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Koenigsegg CC850" data-price="3400000" data-hp="1385" data-accel="2.7" data-drivetrain="RWD" data-wiki="Koenigsegg_CC850" data-make="Koenigsegg" data-model="CC850" data-year="2022">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=600&h=400&fit=crop" alt="Koenigsegg CC850">
+                    <div class="front-overlay">
+                        <span class="badge">Koenigsegg</span>
+                        <h3>CC850</h3>
+                        <p class="price">$3,400,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>CC850</h3>
+                        <span class="badge-small">Koenigsegg</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="1385">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.7" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="277">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="5.0" data-suffix="L">0</span><span class="stat-label">V8 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>Engage Shift System</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$3,400,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="100"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Pagani Utopia" data-price="2500000" data-hp="840" data-accel="2.8" data-drivetrain="RWD" data-wiki="Pagani_Utopia" data-make="Pagani" data-model="Utopia" data-year="2022">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1563720223185-11003d516935?w=600&h=400&fit=crop" alt="Pagani Utopia">
+                    <div class="front-overlay">
+                        <span class="badge">Pagani</span>
+                        <h3>Utopia</h3>
+                        <p class="price">$2,500,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Utopia</h3>
+                        <span class="badge-small">Pagani</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="840">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.8" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="217">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="6.0" data-suffix="L">0</span><span class="stat-label">V12 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>7-Speed Manual</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$2,500,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="84"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Ferrari 12Cilindri" data-price="500000" data-hp="830" data-accel="2.9" data-drivetrain="RWD" data-wiki="Ferrari_12Cilindri" data-make="Ferrari" data-model="12Cilindri" data-year="2025">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&h=400&fit=crop" alt="Ferrari 12Cilindri">
+                    <div class="front-overlay">
+                        <span class="badge">Ferrari</span>
+                        <h3>12Cilindri</h3>
+                        <p class="price">$500,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>12Cilindri</h3>
+                        <span class="badge-small">Ferrari</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="830">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.9" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="211">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="6.5" data-suffix="L">0</span><span class="stat-label">V12 NA</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$500,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="83"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Lamborghini Asterion" data-price="550000" data-hp="910" data-accel="3.0" data-drivetrain="AWD" data-wiki="Lamborghini_Asterion" data-make="Lamborghini" data-model="Asterion" data-year="2026">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1612825173281-9a193378527e?w=600&h=400&fit=crop" alt="Lamborghini Asterion">
+                    <div class="front-overlay">
+                        <span class="badge">Lambo</span>
+                        <h3>Asterion</h3>
+                        <p class="price">$550,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Asterion</h3>
+                        <span class="badge-small">Lambo</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="910">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="3.0" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="205">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="5.2" data-suffix="L">0</span><span class="stat-label">V10 HYBRID</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>AWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$550,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="91"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" data-name="Rezvani Beast" data-price="500000" data-hp="1000" data-accel="2.5" data-drivetrain="RWD" data-wiki="Rezvani_Beast" data-make="Rezvani" data-model="Beast" data-year="2024">
+            <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+            <div class="card-inner">
+                <div class="front">
+                    <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&h=400&fit=crop" alt="Rezvani Beast">
+                    <div class="front-overlay">
+                        <span class="badge">Rezvani</span>
+                        <h3>Beast</h3>
+                        <p class="price">$500,000</p>
+                        <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                    </div>
+                </div>
+                <div class="back">
+                    <div class="back-header">
+                        <h3>Beast</h3>
+                        <span class="badge-small">Rezvani</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat"><span class="stat-value" data-target="1000">0</span><span class="stat-label">HP</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.5" data-suffix="s">0</span><span class="stat-label">0-60 MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="220">0</span><span class="stat-label">TOP MPH</span></div>
+                        <div class="stat"><span class="stat-value" data-target="2.0" data-suffix="L">0</span><span class="stat-label">V8 TWIN-TURBO</span></div>
+                    </div>
+                    <div class="spec-list">
+                        <div class="spec-row"><span>Transmission</span><span>8-Speed DCT</span></div>
+                        <div class="spec-row"><span>Drivetrain</span><span>RWD</span></div>
+                        <div class="spec-row"><span>Price</span><span>$500,000</span></div>
+                    </div>
+                    <div class="power-bar"><div class="power-fill" data-width="100"></div></div>
+                    <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                    <div class="api-info"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === STATE ===
+        let soundEnabled = true;
+        let favorites = JSON.parse(localStorage.getItem('carFavorites') || '[]');
+        let showingFavoritesOnly = false;
+        let cart = JSON.parse(localStorage.getItem('carCart') || '[]');
+
+        // === CART SYSTEM ===
+        function toggleCartSidebar() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('cartOverlay');
+            const isOpen = sidebar.classList.contains('open');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('visible');
+            document.body.style.overflow = isOpen ? '' : 'hidden';
+        }
+
+        function addToCart(btn) {
+            const card = btn.closest('.card');
+            const name = card.dataset.name;
+            const price = parseInt(card.dataset.price) || 0;
+            if (cart.find(c => c.name === name)) {
+                btn.textContent = '✓ Already in Cart';
+                btn.classList.add('in-cart');
+                setTimeout(() => { btn.innerHTML = '&#128722; Add to Cart'; btn.classList.remove('in-cart'); }, 1500);
+                return;
+            }
+            cart.push({ name, price });
+            localStorage.setItem('carCart', JSON.stringify(cart));
+            updateCartCount();
+            renderCartItems();
+            btn.textContent = '✓ Added!';
+            btn.classList.add('in-cart');
+            playFavSound();
+            spawnConfetti(btn.getBoundingClientRect().left + btn.offsetWidth / 2, btn.getBoundingClientRect().top);
+            setTimeout(() => { btn.innerHTML = '&#128722; Add to Cart'; btn.classList.remove('in-cart'); }, 1800);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('carCart', JSON.stringify(cart));
+            updateCartCount();
+            renderCartItems();
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItems');
+            const footer = document.getElementById('cartFooter');
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="cart-empty-msg">Your cart is empty.</p>';
+                footer.style.display = 'none';
+                return;
+            }
+            let html = '';
+            let total = 0;
+            cart.forEach((item, i) => {
+                total += item.price;
+                html += `<div class="cart-item">
+                    <div class="cart-item-info">
+                        <span class="cart-item-name">${item.name}</span>
+                        <span class="cart-item-price">${item.price > 0 ? '$' + item.price.toLocaleString() : 'Price N/A'}</span>
+                    </div>
+                    <button class="cart-remove-btn" onclick="removeFromCart(${i})">&#10005;</button>
+                </div>`;
+            });
+            container.innerHTML = html;
+            document.getElementById('cartTotal').textContent = '$' + total.toLocaleString();
+            footer.style.display = '';
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            const names = cart.map(c => c.name).join(', ');
+            const total = cart.reduce((s, c) => s + c.price, 0);
+            spawnConfetti(window.innerWidth / 2, window.innerHeight / 2);
+            spawnConfetti(window.innerWidth / 2 - 100, window.innerHeight / 2 - 50);
+            spawnConfetti(window.innerWidth / 2 + 100, window.innerHeight / 2 - 50);
+            setTimeout(() => {
+                alert(`Checkout complete!\n\nCars: ${names}\nTotal: $${total.toLocaleString()}\n\nThis is a demo — no real purchase made.`);
+                cart = [];
+                localStorage.setItem('carCart', JSON.stringify(cart));
+                updateCartCount();
+                renderCartItems();
+                toggleCartSidebar();
+            }, 600);
+        }
+
+        function playCartSound() {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            [440, 554, 659, 880].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.06);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.18);
+                osc.start(ctx.currentTime + i * 0.06);
+                osc.stop(ctx.currentTime + i * 0.06 + 0.18);
+            });
+        }
+
+        updateCartCount();
+        renderCartItems();
+
+        // === AUDIO ===
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        function getAudioCtx() { if (!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+        function playFlipSound() {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1400, ctx.currentTime + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+            osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.18);
+        }
+
+        function playFavSound() {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            [523, 659, 784, 1047].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.08);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.2);
+                osc.start(ctx.currentTime + i * 0.08);
+                osc.stop(ctx.currentTime + i * 0.08 + 0.2);
+            });
+        }
+
+        function playApiSound() {
+            if (!soundEnabled) return;
+            const ctx = getAudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.frequency.setValueAtTime(440, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(880, ctx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+            osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.25);
+        }
+
+        // === CONFETTI ===
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiRunning = false;
+
+        function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeConfetti);
+        resizeConfetti();
+
+        function spawnConfetti(x, y) {
+            const colors = ['#00e5ff', '#ff6f00', '#ffc107', '#ff4757', '#66bb6a', '#7c4dff', '#fff'];
+            for (let i = 0; i < 50; i++) {
+                confettiParticles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 12,
+                    size: Math.random() * 7 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1,
+                    decay: Math.random() * 0.018 + 0.008,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    shape: Math.random() > 0.5 ? 'rect' : 'circle'
+                });
+            }
+            if (!confettiRunning) { confettiRunning = true; animateConfetti(); }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles.forEach(p => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.vx *= 0.99;
+                p.life -= p.decay; p.rotation += p.rotSpeed;
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rotation * Math.PI / 180);
+                confettiCtx.globalAlpha = p.life;
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.shadowColor = p.color;
+                confettiCtx.shadowBlur = 6;
+                if (p.shape === 'rect') {
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    confettiCtx.beginPath();
+                    confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    confettiCtx.fill();
+                }
+                confettiCtx.restore();
+            });
+            confettiParticles = confettiParticles.filter(p => p.life > 0);
+            if (confettiParticles.length > 0) requestAnimationFrame(animateConfetti);
+            else { confettiRunning = false; confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+        }
+
+        // === SOUND ===
+        const soundToggle = document.getElementById('soundToggle');
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.classList.toggle('muted', !soundEnabled);
+        });
+
+        // === CARD FLIP ===
+        document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.fav-btn') || e.target.closest('.learn-btn') || e.target.closest('.cart-add-btn')) return;
+                card.classList.toggle('flipped');
+                playFlipSound();
+                if (card.classList.contains('flipped')) { animateStats(card); animatePowerBar(card); }
+            });
+        });
+
+        // === 3D TILT ===
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                const rx = ((y - rect.height / 2) / (rect.height / 2)) * -10;
+                const ry = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+                card.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
+            });
+            card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+        });
+
+        // === STAT COUNTERS ===
+        function animateStats(card) {
+            card.querySelectorAll('.stat-value[data-target]').forEach(el => {
+                const target = parseFloat(el.dataset.target);
+                const suffix = el.dataset.suffix || '';
+                const isDecimal = target % 1 !== 0;
+                const duration = 900;
+                const start = performance.now();
+                function update(now) {
+                    const elapsed = now - start;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 4);
+                    el.textContent = (isDecimal ? (target * eased).toFixed(1) : Math.round(target * eased)) + suffix;
+                    if (progress < 1) requestAnimationFrame(update);
+                }
+                requestAnimationFrame(update);
+            });
+        }
+
+        function animatePowerBar(card) {
+            const fill = card.querySelector('.power-fill');
+            if (fill) {
+                fill.style.width = '0%';
+                requestAnimationFrame(() => { requestAnimationFrame(() => { fill.style.width = fill.dataset.width + '%'; }); });
+            }
+        }
+
+        // === FAVORITES ===
+        function updateFavCount() {
+            document.getElementById('favCount').textContent = favorites.length;
+            document.querySelectorAll('.card').forEach(card => {
+                const btn = card.querySelector('.fav-btn');
+                if (btn) {
+                    const isFav = favorites.includes(card.dataset.name);
+                    btn.innerHTML = isFav ? '&#9829;' : '&#9825;';
+                    btn.classList.toggle('active', isFav);
+                }
+            });
+        }
+
+        function toggleFavorite(btn) {
+            const card = btn.closest('.card');
+            const name = card.dataset.name;
+            const rect = btn.getBoundingClientRect();
+            if (favorites.includes(name)) {
+                favorites = favorites.filter(f => f !== name);
+            } else {
+                favorites.push(name);
+                playFavSound();
+                spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            }
+            localStorage.setItem('carFavorites', JSON.stringify(favorites));
+            updateFavCount();
+            applyFilters();
+        }
+        updateFavCount();
+
+        // === FILTERS ===
+        const filterDrivetrain = document.getElementById('filterDrivetrain');
+        const filterSort = document.getElementById('filterSort');
+        const showFavoritesBtn = document.getElementById('showFavoritesBtn');
+        filterDrivetrain.addEventListener('change', applyFilters);
+        filterSort.addEventListener('change', applyFilters);
+        showFavoritesBtn.addEventListener('click', () => {
+            showingFavoritesOnly = !showingFavoritesOnly;
+            showFavoritesBtn.classList.toggle('active', showingFavoritesOnly);
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const container = document.getElementById('featuredCards');
+            const cards = Array.from(container.querySelectorAll('.card'));
+            cards.forEach(card => {
+                const matchDT = filterDrivetrain.value === 'all' || card.dataset.drivetrain === filterDrivetrain.value;
+                const matchFav = !showingFavoritesOnly || favorites.includes(card.dataset.name);
+                card.style.display = (matchDT && matchFav) ? '' : 'none';
+            });
+            const visible = cards.filter(c => c.style.display !== 'none');
+            if (filterSort.value !== 'default') {
+                visible.sort((a, b) => {
+                    if (filterSort.value === 'price-asc') return +a.dataset.price - +b.dataset.price;
+                    if (filterSort.value === 'price-desc') return +b.dataset.price - +a.dataset.price;
+                    if (filterSort.value === 'hp-desc') return +b.dataset.hp - +a.dataset.hp;
+                    if (filterSort.value === 'accel-asc') return +a.dataset.accel - +b.dataset.accel;
+                });
+                visible.forEach(card => container.appendChild(card));
+            }
+        }
+
+        // === ENTRANCE ===
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.card').forEach(card => observer.observe(card));
+
+        // ==========================================
+        // === API 1: VIN LOOKUP (NHTSA vPIC) ===
+        // ==========================================
+        const vinInput = document.getElementById('vinInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const apiCards = document.getElementById('apiCards');
+        const searchError = document.getElementById('searchError');
+        vinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupVIN(); });
+
+        async function lookupVIN() {
+            const vin = vinInput.value.trim().toUpperCase();
+            searchError.textContent = '';
+            if (vin.length !== 17) { searchError.textContent = 'VIN must be exactly 17 characters.'; return; }
+            if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) { searchError.textContent = 'Invalid VIN. Letters I, O, Q are not allowed.'; return; }
+
+            searchBtn.disabled = true;
+            searchBtn.classList.add('loading');
+            searchBtn.textContent = 'Decoding...';
+
+            try {
+                const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${vin}?format=json`);
+                const data = await res.json();
+                const r = data.Results[0];
+                if (r.ErrorCode !== '0') { searchError.textContent = `API Error: ${r.ErrorText || 'Could not decode.'}`; return; }
+
+                const make = r.Make || 'Unknown', model = r.Model || 'Unknown', year = r.ModelYear || 'N/A';
+                const trim = r.Trim || '', hp = r.EngineHP || 'N/A', cyl = r.EngineCylinders || 'N/A';
+                const disp = r.DisplacementL || 'N/A', trans = r.TransmissionStyle || 'N/A';
+                const speeds = r.TransmissionSpeeds || '', drive = r.DriveType || 'N/A';
+                const body = r.BodyClass || 'N/A', fuel = r.FuelTypePrimary || 'N/A';
+                const top = r.TopSpeedMPH || 'N/A', country = r.PlantCountry || 'N/A';
+                const hpPct = hp !== 'N/A' ? Math.min((parseInt(hp) / 1200) * 100, 100) : 30;
+                const wikiSlug = `${make}_${model}`.replace(/\s+/g, '_');
+
+                const card = document.createElement('div');
+                card.className = 'card api-card entrance';
+                card.dataset.name = `${year} ${make} ${model}`;
+                card.dataset.price = '0'; card.dataset.hp = hp !== 'N/A' ? hp : '0';
+                card.dataset.accel = '0'; card.dataset.drivetrain = drive;
+                card.dataset.wiki = wikiSlug;
+                card.dataset.make = encodeURIComponent(make);
+                card.dataset.model = encodeURIComponent(model);
+                card.dataset.year = year;
+                card.innerHTML = `
+                    <button class="fav-btn neu-btn" onclick="event.stopPropagation(); toggleFavorite(this)">&#9825;</button>
+                    <div class="card-inner">
+                        <div class="front api-front">
+                            <div class="api-front-content">
+                                <span class="badge">${year}</span>
+                                <h3>${make} ${model}</h3>
+                                ${trim ? `<p class="api-trim">${trim}</p>` : ''}
+                                <p class="api-vin">VIN: ${vin}</p>
+                            </div>
+                            <button class="cart-add-btn neu-btn" onclick="event.stopPropagation(); addToCart(this)">&#128722; Add to Cart</button>
+                        </div>
+                        <div class="back">
+                            <div class="back-header"><h3>${year} ${make} ${model}</h3><span class="badge-small">${year}</span></div>
+                            <div class="stats-grid">
+                                <div class="stat"><span class="stat-value" data-target="${hp}">0</span><span class="stat-label">HP</span></div>
+                                <div class="stat"><span class="stat-value" data-target="${disp}" data-suffix="L">0</span><span class="stat-label">${cyl}-CYL</span></div>
+                                <div class="stat"><span class="stat-value" data-target="${top}">0</span><span class="stat-label">TOP MPH</span></div>
+                                <div class="stat"><span class="stat-value" data-target="${speeds}">0</span><span class="stat-label">${trans}</span></div>
+                            </div>
+                            <div class="spec-list">
+                                <div class="spec-row"><span>Body</span><span>${body}</span></div>
+                                <div class="spec-row"><span>Drivetrain</span><span>${drive}</span></div>
+                                <div class="spec-row"><span>Fuel</span><span>${fuel}</span></div>
+                                <div class="spec-row"><span>Plant</span><span>${country}</span></div>
+                            </div>
+                            <div class="power-bar"><div class="power-fill api-fill" data-width="${hpPct}"></div></div>
+                            <button class="learn-btn neu-btn" onclick="event.stopPropagation(); fetchCarInfo(this)">Learn More</button>
+                            <div class="api-info"></div>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', (e) => {
+                if (e.target.closest('.fav-btn') || e.target.closest('.learn-btn') || e.target.closest('.cart-add-btn')) return;
+                    card.classList.toggle('flipped');
+                    playFlipSound();
+                    if (card.classList.contains('flipped')) { animateStats(card); animatePowerBar(card); }
+                });
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                    const rx = ((y - rect.height / 2) / (rect.height / 2)) * -10;
+                    const ry = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+                    card.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
+                });
+                card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+
+                apiCards.prepend(card);
+                requestAnimationFrame(() => card.classList.add('visible'));
+                vinInput.value = '';
+                playApiSound();
+            } catch (err) {
+                searchError.textContent = 'Network error. Please try again.';
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.classList.remove('loading');
+                searchBtn.textContent = 'Search VIN';
+            }
+        }
+
+        // ==========================================
+        // === API 2+3: WIKIPEDIA + NHTSA RECALLS ===
+        // ==========================================
+        async function fetchCarInfo(btn) {
+            const card = btn.closest('.card');
+            const infoDiv = card.querySelector('.api-info');
+            if (!infoDiv) return;
+
+            if (infoDiv.innerHTML.trim()) { infoDiv.innerHTML = ''; btn.textContent = 'Learn More'; return; }
+
+            btn.classList.add('loading');
+            btn.textContent = 'Loading...';
+
+            const wikiSlug = card.dataset.wiki || '';
+            const make = decodeURIComponent(card.dataset.make || '');
+            const model = decodeURIComponent(card.dataset.model || '');
+            const year = card.dataset.year || '2024';
+
+            let html = '';
+
+            // Wikipedia Summary
+            try {
+                const wikiRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiSlug)}`);
+                if (wikiRes.ok) {
+                    const wiki = await wikiRes.json();
+                    if (wiki.extract) {
+                        const short = wiki.extract.length > 180 ? wiki.extract.substring(0, 180) + '...' : wiki.extract;
+                        html += `<div class="api-panel"><h4>Wikipedia</h4><p>${short}</p></div>`;
+                    }
+                }
+            } catch (e) {}
+
+            // NHTSA Recalls
+            try {
+                const recallRes = await fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${year}`);
+                if (recallRes.ok) {
+                    const recallData = await recallRes.json();
+                    const recalls = recallData.results || [];
+                    if (recalls.length > 0) {
+                        const summary = recalls[0].Summary || 'Recall information available.';
+                        const shortSummary = summary.length > 150 ? summary.substring(0, 150) + '...' : summary;
+                        html += `<div class="api-panel"><h4>NHTSA Recall (${recalls.length} total)</h4><p>${shortSummary}</p></div>`;
+                    } else {
+                        html += `<div class="api-panel"><h4>NHTSA Recalls</h4><p>No open recalls found.</p></div>`;
+                    }
+                }
+            } catch (e) {}
+
+            // REST Countries (plant country info)
+            try {
+                const countryName = card.querySelector('.spec-row:last-child span:last-child')?.textContent || '';
+                if (countryName && countryName !== 'N/A') {
+                    const countryRes = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}?fields=name,flag,population,region`);
+                    if (countryRes.ok) {
+                        const countryArr = await countryRes.json();
+                        const c = countryArr[0];
+                        if (c) {
+                            const pop = c.population ? c.population.toLocaleString() : 'N/A';
+                            html += `<div class="api-panel"><h4>Plant Country</h4><p>${c.flag} ${c.name.common} — Region: ${c.region} — Pop: ${pop}</p></div>`;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            if (!html) html = '<div class="api-panel"><p>No additional data available.</p></div>';
+
+            infoDiv.innerHTML = html;
+            btn.classList.remove('loading');
+            btn.textContent = 'Hide Info';
+            playApiSound();
+        }
+    </script>
+</body>
+</html>
